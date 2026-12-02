@@ -26,3 +26,15 @@ services:
     container_name: "polar-redis"
     ports:
       - 6379:6379
+
+  polar-keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: "polar-keycloak"
+    command: start-dev --import-realm
+    volumes:
+      - ../keycloak:/opt/keycloak/data/import
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=user
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=password
+    ports:
+      - 8080:8080
