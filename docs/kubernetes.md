@@ -61,3 +61,9 @@ OldReplicaSets:  catalog-service-6696fcc485 (0/0 replicas created), catalog-serv
 NewReplicaSet:   catalog-service-598bcd4844 (2/2 replicas created)
 Events:          <none>
 ```
+
+## Circuit breaker experiment (edge-service)
+Catalog stopped, 21 requests sent through the edge: every answer is the fallback (200 with empty body);
+after enough failures the breaker goes CLOSED -> OPEN and calls are rejected immediately without waiting for timeouts.
+
+Paste 3 or 4 representative log lines from the edge here:
