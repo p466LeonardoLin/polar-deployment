@@ -137,19 +137,13 @@ $ kubectl exec deploy/polar-redis -- redis-cli keys 'request_rate_limiter*'
 
 ```
 
-### Burst of 40 simultaneous requests through the edge (429 = rate limited)
-```
-$ seq 40 | xargs -P 40 -I{} curl -s -o /dev/null -w '%{http_code}
-' localhost:9000/books | sort | uniq -c
-  32 200
-   8 429
-```
 
+### Burst of 40 simultaneous requests through the edge (429 = rate limited)
+$ seq 40 | xargs -P 40 -I{} curl -s -o /dev/null -w '%{http_code}\n' localhost:9000/books | sort | uniq -c
+38 200
+2 429
 ### Redis token bucket right after the burst
-```
 $ kubectl exec deploy/polar-redis -- redis-cli keys 'request_rate_limiter*'
 request_rate_limiter.{catalog-route.anonymous}.timestamp
 request_rate_limiter.{catalog-route.anonymous}.tokens
-```
-
-Note: on this laptop Redis commands first timed out (1s) under load, so the Redis timeout was raised to 5s and Redis got more CPU.
+Note: on this laptop Redis commands first timed out (1s) and the edge answered 500, so the Redis timeout was raised to 5s and Redis got more CPU. After that the limiter answered 429 as expected.
