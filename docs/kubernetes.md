@@ -147,3 +147,16 @@ $ kubectl exec deploy/polar-redis -- redis-cli keys 'request_rate_limiter*'
 request_rate_limiter.{catalog-route.anonymous}.timestamp
 request_rate_limiter.{catalog-route.anonymous}.tokens
 Note: on this laptop Redis commands first timed out (1s) and the edge answered 500, so the Redis timeout was raised to 5s and Redis got more CPU. After that the limiter answered 429 as expected.
+
+## Exercise E1: readiness versus liveness
+### Explanation: why db belongs in readiness, not in liveness
+Readiness answers "should this Pod receive traffic right now?". When the database is down the
+Pod really cannot serve requests, so it is taken out of the Service endpoints, the edge falls
+back, and the Pod comes back automatically when the database returns. Nothing is restarted.
+
+Liveness answers "is this process broken so that only a restart helps?". A database outage is
+not a fault of the Pod, so a restart cannot fix it. With db in liveness, every Pod is killed
+and restarted in a loop (RESTARTS grows, CrashLoopBackOff), which adds load, loses connection
+pools and caches, and makes recovery slower once the database is back. A dependency check in
+liveness also couples the failure of one component to the restart of all of its clients
+(a cascade). Rule: liveness only looks at the process itself; external dependencies go in readiness.
